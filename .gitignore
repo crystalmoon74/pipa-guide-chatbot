@@ -1,0 +1,23 @@
+# 의존성·빌드 결과
+node_modules/
+app/dist/
+app/tsconfig.tsbuildinfo
+*.log
+
+# 임베딩 모델 캐시 (약 200MB, 스크립트가 다시 내려받음)
+app/.model-cache/
+
+# 원문 수집 중간 파일 (fetch_sources.py 로 다시 만들 수 있음)
+corpus/raw/
+__pycache__/
+
+# 브라우저 질문 벡터 점검용 임시 파일
+app/public/question-vector.json
+
+# 과제 원본 자료 (교육 자료는 공개 저장소에 올리지 않음)
+참고자료/
+
+# 로컬 전용 설정·비밀값
+.claude/settings.local.json
+.env
+.env.*

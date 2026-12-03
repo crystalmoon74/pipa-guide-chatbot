@@ -1,0 +1,30 @@
+{
+  "name": "pipa-guide-chatbot",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "chunks": "python ../corpus/build_chunks.py",
+    "embed": "node embed-docs-browser-path.mjs",
+    "check": "node check-retrieval.mjs",
+    "eval": "node eval/run-eval.mjs",
+    "test": "node --test \"tests/*.test.ts\""
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "0.2.0",
+    "onnxruntime-web": "1.31.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "onnxruntime-node": "1.31.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

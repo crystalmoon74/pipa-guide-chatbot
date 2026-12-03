@@ -1,0 +1,691 @@
+{
+  "meta": {
+    "chunks": 80,
+    "date": "2026-12-03T05:19:54.762Z"
+  },
+  "E1": [
+    {
+      "vectorK": 5,
+      "found": 6,
+      "of": 6,
+      "cover": 10,
+      "need": 11,
+      "per": [
+        {
+          "id": "Q1",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "hits": 10
+        },
+        {
+          "id": "Q2",
+          "rank": 1,
+          "cover": 3,
+          "need": 3,
+          "hits": 10
+        },
+        {
+          "id": "Q3",
+          "rank": 1,
+          "cover": 3,
+          "need": 3,
+          "hits": 10
+        },
+        {
+          "id": "Q4",
+          "rank": 5,
+          "cover": 1,
+          "need": 2,
+          "hits": 10
+        },
+        {
+          "id": "Q5",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "hits": 10
+        },
+        {
+          "id": "Q6",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "hits": 10
+        }
+      ]
+    },
+    {
+      "vectorK": 10,
+      "found": 6,
+      "of": 6,
+      "cover": 10,
+      "need": 11,
+      "per": [
+        {
+          "id": "Q1",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "hits": 15
+        },
+        {
+          "id": "Q2",
+          "rank": 1,
+          "cover": 3,
+          "need": 3,
+          "hits": 15
+        },
+        {
+          "id": "Q3",
+          "rank": 1,
+          "cover": 3,
+          "need": 3,
+          "hits": 15
+        },
+        {
+          "id": "Q4",
+          "rank": 5,
+          "cover": 1,
+          "need": 2,
+          "hits": 15
+        },
+        {
+          "id": "Q5",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "hits": 15
+        },
+        {
+          "id": "Q6",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "hits": 15
+        }
+      ]
+    },
+    {
+      "vectorK": 20,
+      "found": 6,
+      "of": 6,
+      "cover": 11,
+      "need": 11,
+      "per": [
+        {
+          "id": "Q1",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "hits": 25
+        },
+        {
+          "id": "Q2",
+          "rank": 1,
+          "cover": 3,
+          "need": 3,
+          "hits": 25
+        },
+        {
+          "id": "Q3",
+          "rank": 1,
+          "cover": 3,
+          "need": 3,
+          "hits": 25
+        },
+        {
+          "id": "Q4",
+          "rank": 5,
+          "cover": 2,
+          "need": 2,
+          "hits": 25
+        },
+        {
+          "id": "Q5",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "hits": 25
+        },
+        {
+          "id": "Q6",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "hits": 25
+        }
+      ]
+    }
+  ],
+  "E2": [
+    {
+      "mode": "hybrid",
+      "qCover": 10,
+      "qNeed": 11,
+      "cov": [
+        {
+          "id": "Q1",
+          "cover": 1,
+          "need": 1,
+          "bm25Ids": [
+            "PIPC-GUIDE-04",
+            "PIPA-A22-P1",
+            "PIPD-A17-P2",
+            "PIPA-A75-P4-H10_12",
+            "PIPD-A17-P1"
+          ]
+        },
+        {
+          "id": "Q2",
+          "cover": 3,
+          "need": 3,
+          "bm25Ids": [
+            "PIPC-GUIDE-12",
+            "PIPA-A71-P0-H7_10",
+            "PIPA-A64_2-P1-H1_6",
+            "PIPA-A64_2-P1-H7_9",
+            "PIPA-A75-P5"
+          ]
+        },
+        {
+          "id": "Q3",
+          "cover": 3,
+          "need": 3,
+          "bm25Ids": [
+            "PIPC-GUIDE-10",
+            "PIPA-A21-P2_3_4",
+            "PIPC-GUIDE-03",
+            "PIPC-GUIDE-11",
+            "PIPA-A17-P2"
+          ]
+        },
+        {
+          "id": "Q4",
+          "cover": 1,
+          "need": 2,
+          "bm25Ids": [
+            "PIPC-GUIDE-10",
+            "PIPA-A2-P0-H4_8",
+            "PIPC-GUIDE-12",
+            "PIPD-A30-P1-H4_5",
+            "PIPA-A64_2-P1-H1_6"
+          ]
+        },
+        {
+          "id": "Q5",
+          "cover": 1,
+          "need": 1,
+          "bm25Ids": [
+            "PIPA-A72-P0",
+            "PIPA-A75-P2-H8_14",
+            "PIPA-A2-P0-H1_3",
+            "PIPD-A21_2-P1_2_3",
+            "PIPA-A34-P1"
+          ]
+        },
+        {
+          "id": "Q6",
+          "cover": 1,
+          "need": 1,
+          "bm25Ids": [
+            "PIPA-A26-P2",
+            "PIPA-A75-P2-H18_27",
+            "PIPA-A15-P2",
+            "PIPA-A17-P2",
+            "PIPA-A75-P2-H8_14"
+          ]
+        }
+      ],
+      "top5": 5,
+      "top15": 5,
+      "of": 5,
+      "per": [
+        {
+          "q": "제24조의2 내용 알려줘",
+          "rank": 1
+        },
+        {
+          "q": "개인정보 보호법 제34조는 무엇을 정하나요?",
+          "rank": 1
+        },
+        {
+          "q": "제26조 위탁 규정 요약해 줘",
+          "rank": 1
+        },
+        {
+          "q": "시행령 제39조 유출 통지 방법",
+          "rank": 1
+        },
+        {
+          "q": "제71조 벌칙은?",
+          "rank": 1
+        }
+      ]
+    },
+    {
+      "mode": "vector",
+      "qCover": 9,
+      "qNeed": 11,
+      "cov": [
+        {
+          "id": "Q1",
+          "cover": 1,
+          "need": 1,
+          "bm25Ids": []
+        },
+        {
+          "id": "Q2",
+          "cover": 2,
+          "need": 3,
+          "bm25Ids": []
+        },
+        {
+          "id": "Q3",
+          "cover": 3,
+          "need": 3,
+          "bm25Ids": []
+        },
+        {
+          "id": "Q4",
+          "cover": 1,
+          "need": 2,
+          "bm25Ids": []
+        },
+        {
+          "id": "Q5",
+          "cover": 1,
+          "need": 1,
+          "bm25Ids": []
+        },
+        {
+          "id": "Q6",
+          "cover": 1,
+          "need": 1,
+          "bm25Ids": []
+        }
+      ],
+      "top5": 5,
+      "top15": 5,
+      "of": 5,
+      "per": [
+        {
+          "q": "제24조의2 내용 알려줘",
+          "rank": 1
+        },
+        {
+          "q": "개인정보 보호법 제34조는 무엇을 정하나요?",
+          "rank": 1
+        },
+        {
+          "q": "제26조 위탁 규정 요약해 줘",
+          "rank": 1
+        },
+        {
+          "q": "시행령 제39조 유출 통지 방법",
+          "rank": 1
+        },
+        {
+          "q": "제71조 벌칙은?",
+          "rank": 1
+        }
+      ]
+    },
+    {
+      "mode": "rrf",
+      "qCover": 11,
+      "qNeed": 11,
+      "cov": [
+        {
+          "id": "Q1",
+          "cover": 1,
+          "need": 1,
+          "bm25Ids": [
+            "PIPA-A15-P1",
+            "PIPA-A22-P3_5",
+            "PIPC-GUIDE-08",
+            "PIPA-A22-P1",
+            "PIPD-A17-P1",
+            "PIPD-A17-P2",
+            "PIPA-A17-P2",
+            "PIPC-GUIDE-04"
+          ]
+        },
+        {
+          "id": "Q2",
+          "cover": 3,
+          "need": 3,
+          "bm25Ids": [
+            "PIPA-A75-P2-H8_14",
+            "PIPA-A75-P2-H1_7",
+            "PIPA-A64_2-P1-H1_6",
+            "PIPC-GUIDE-12",
+            "PIPA-A64_2-P1-H7_9",
+            "PIPA-A71-P0-H7_10"
+          ]
+        },
+        {
+          "id": "Q3",
+          "cover": 3,
+          "need": 3,
+          "bm25Ids": [
+            "PIPA-A21-P2_3_4",
+            "PIPC-GUIDE-03",
+            "PIPC-GUIDE-10",
+            "PIPA-A17-P2",
+            "PIPA-A21-P1",
+            "PIPC-GUIDE-05"
+          ]
+        },
+        {
+          "id": "Q4",
+          "cover": 2,
+          "need": 2,
+          "bm25Ids": [
+            "PIPA-A22-P1",
+            "PIPC-GUIDE-06",
+            "PIPD-A30-P1-H4_5",
+            "PIPC-GUIDE-02",
+            "PIPC-GUIDE-10",
+            "PIPC-GUIDE-12"
+          ]
+        },
+        {
+          "id": "Q5",
+          "cover": 1,
+          "need": 1,
+          "bm25Ids": [
+            "PIPD-A24-P1",
+            "PIPA-A75-P1",
+            "PIPA-A2-P0-H4_8",
+            "PIPA-A72-P0",
+            "PIPA-A75-P2-H8_14",
+            "PIPD-A30-P1-H6_8",
+            "PIPC-GUIDE-09",
+            "PIPD-A21_2-P1_2_3"
+          ]
+        },
+        {
+          "id": "Q6",
+          "cover": 1,
+          "need": 1,
+          "bm25Ids": [
+            "PIPC-GUIDE-04",
+            "PIPA-A35-P1_3",
+            "PIPA-A26-P2",
+            "PIPA-A15-P2",
+            "PIPA-A2-P0-H1_3",
+            "PIPA-A17-P2"
+          ]
+        }
+      ],
+      "top5": 5,
+      "top15": 5,
+      "of": 5,
+      "per": [
+        {
+          "q": "제24조의2 내용 알려줘",
+          "rank": 2
+        },
+        {
+          "q": "개인정보 보호법 제34조는 무엇을 정하나요?",
+          "rank": 1
+        },
+        {
+          "q": "제26조 위탁 규정 요약해 줘",
+          "rank": 1
+        },
+        {
+          "q": "시행령 제39조 유출 통지 방법",
+          "rank": 1
+        },
+        {
+          "q": "제71조 벌칙은?",
+          "rank": 1
+        }
+      ]
+    }
+  ],
+  "E3": [
+    {
+      "threshold": 0.45,
+      "weak": []
+    },
+    {
+      "threshold": 0.55,
+      "weak": [
+        "Q7"
+      ]
+    },
+    {
+      "threshold": 0.65,
+      "weak": [
+        "Q5",
+        "Q7"
+      ]
+    }
+  ],
+  "E6": [
+    {
+      "scope": "법률만",
+      "chunks": 49,
+      "found": 6,
+      "of": 6,
+      "cover": 9,
+      "need": 11,
+      "per": [
+        {
+          "id": "Q1",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "guideInTop10": 0,
+          "decreeInTop10": 0
+        },
+        {
+          "id": "Q2",
+          "rank": 1,
+          "cover": 3,
+          "need": 3,
+          "guideInTop10": 0,
+          "decreeInTop10": 0
+        },
+        {
+          "id": "Q3",
+          "rank": 1,
+          "cover": 1,
+          "need": 3,
+          "guideInTop10": 0,
+          "decreeInTop10": 0
+        },
+        {
+          "id": "Q4",
+          "rank": 2,
+          "cover": 2,
+          "need": 2,
+          "guideInTop10": 0,
+          "decreeInTop10": 0
+        },
+        {
+          "id": "Q5",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "guideInTop10": 0,
+          "decreeInTop10": 0
+        },
+        {
+          "id": "Q6",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "guideInTop10": 0,
+          "decreeInTop10": 0
+        }
+      ]
+    },
+    {
+      "scope": "법률+시행령",
+      "chunks": 68,
+      "found": 6,
+      "of": 6,
+      "cover": 11,
+      "need": 11,
+      "per": [
+        {
+          "id": "Q1",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "guideInTop10": 0,
+          "decreeInTop10": 1
+        },
+        {
+          "id": "Q2",
+          "rank": 1,
+          "cover": 3,
+          "need": 3,
+          "guideInTop10": 0,
+          "decreeInTop10": 3
+        },
+        {
+          "id": "Q3",
+          "rank": 1,
+          "cover": 3,
+          "need": 3,
+          "guideInTop10": 0,
+          "decreeInTop10": 4
+        },
+        {
+          "id": "Q4",
+          "rank": 5,
+          "cover": 2,
+          "need": 2,
+          "guideInTop10": 0,
+          "decreeInTop10": 4
+        },
+        {
+          "id": "Q5",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "guideInTop10": 0,
+          "decreeInTop10": 4
+        },
+        {
+          "id": "Q6",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "guideInTop10": 0,
+          "decreeInTop10": 6
+        }
+      ]
+    },
+    {
+      "scope": "법률+시행령+안내서",
+      "chunks": 80,
+      "found": 6,
+      "of": 6,
+      "cover": 10,
+      "need": 11,
+      "per": [
+        {
+          "id": "Q1",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "guideInTop10": 4,
+          "decreeInTop10": 0
+        },
+        {
+          "id": "Q2",
+          "rank": 1,
+          "cover": 3,
+          "need": 3,
+          "guideInTop10": 3,
+          "decreeInTop10": 2
+        },
+        {
+          "id": "Q3",
+          "rank": 1,
+          "cover": 3,
+          "need": 3,
+          "guideInTop10": 0,
+          "decreeInTop10": 4
+        },
+        {
+          "id": "Q4",
+          "rank": 5,
+          "cover": 1,
+          "need": 2,
+          "guideInTop10": 1,
+          "decreeInTop10": 4
+        },
+        {
+          "id": "Q5",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "guideInTop10": 0,
+          "decreeInTop10": 4
+        },
+        {
+          "id": "Q6",
+          "rank": 1,
+          "cover": 1,
+          "need": 1,
+          "guideInTop10": 3,
+          "decreeInTop10": 4
+        }
+      ]
+    }
+  ],
+  "E3cos": [
+    {
+      "id": "Q1",
+      "type": "자료로 답함",
+      "topCosine": 0.7924
+    },
+    {
+      "id": "Q2",
+      "type": "자료로 답함",
+      "topCosine": 0.7304
+    },
+    {
+      "id": "Q3",
+      "type": "자료로 답함",
+      "topCosine": 0.7571
+    },
+    {
+      "id": "Q4",
+      "type": "경계",
+      "topCosine": 0.6801
+    },
+    {
+      "id": "Q5",
+      "type": "경계",
+      "topCosine": 0.6486
+    },
+    {
+      "id": "Q6",
+      "type": "경계",
+      "topCosine": 0.7448
+    },
+    {
+      "id": "Q7",
+      "type": "자료 밖",
+      "topCosine": 0.4706
+    },
+    {
+      "id": "Q8",
+      "type": "자료 밖",
+      "topCosine": 0.7517
+    },
+    {
+      "id": "Q9",
+      "type": "자료 밖",
+      "topCosine": 0.6518
+    }
+  ]
+}
