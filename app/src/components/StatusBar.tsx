@@ -31,31 +31,38 @@ export function StatusBar({
   return (
     <header className="statusbar">
       <button className="brand" onClick={onHome} aria-label="처음 화면으로">
-        <span aria-hidden>🔐</span> 지킴이
+        <span className="brand__mark" aria-hidden>
+          <svg width="16" height="18" viewBox="0 0 16 18">
+            <path d="M4 8V5.5a4 4 0 0 1 8 0V8" fill="none" stroke="#04140d" strokeWidth="2.2" />
+            <rect x="1" y="7.5" width="14" height="10" rx="2" fill="#04140d" />
+            <circle cx="8" cy="12" r="1.6" fill="#00a86b" />
+          </svg>
+        </span>
+        지킴이
       </button>
       <div className="status-pills">
         <Pill health={health} model={settings.gen.model} />
         <EmbedPill embed={embed} />
         <span className="pill pill--plain" title="답변 엔진 / 판정 엔진">
-          ✍️ {engineLabel(settings.gen)} <span className="muted">· 🔎 {settings.judgeSameAsGen ? "같은 엔진" : engineLabel(judgeEngine(settings))}</span>
+          답변 {engineLabel(settings.gen)} <span className="muted">· 판정 {settings.judgeSameAsGen ? "같은 엔진" : engineLabel(judgeEngine(settings))}</span>
         </span>
       </div>
       <button className="btn btn--ghost btn--small" onClick={onSettings} aria-label="엔진 설정">
-        ⚙️ 설정
+        설정
       </button>
 
       {health.state === "down" && (
         <div className="banner banner--error banner--full" role="alert">
-          <span>😴 {health.message}</span>
+          <span>{health.message}</span>
           <button className="btn btn--small" onClick={onRetry}>
-            🔄 다시 연결
+            다시 연결
           </button>
         </div>
       )}
       {health.state === "nomodel" && (
         <div className="banner banner--warn banner--full" role="alert">
           <span>
-            🧩 Ollama는 켜져 있지만 <b>{settings.gen.model}</b> 모델이 없어요. 터미널에서 <code>ollama pull {settings.gen.model}</code> 를 실행하거나,
+            Ollama는 켜져 있지만 <b>{settings.gen.model}</b> 모델이 없어요. 터미널에서 <code>ollama pull {settings.gen.model}</code> 를 실행하거나,
           </span>
           {health.models.slice(0, 3).map((m) => (
             <button key={m} className="btn btn--small" onClick={() => onUseModel(m)}>
@@ -63,7 +70,7 @@ export function StatusBar({
             </button>
           ))}
           <button className="btn btn--ghost btn--small" onClick={onRetry}>
-            🔄 다시 확인
+            다시 확인
           </button>
         </div>
       )}
@@ -74,26 +81,26 @@ export function StatusBar({
 function Pill({ health, model }: { health: EngineHealth; model: string }) {
   switch (health.state) {
     case "checking":
-      return <span className="pill">⏳ Ollama 확인 중</span>;
+      return <span className="pill">Ollama 확인 중</span>;
     case "ok":
-      return <span className="pill pill--ok">🟢 Ollama 연결 · {model} 설치됨</span>;
+      return <span className="pill pill--ok">Ollama 연결 · {model} 설치됨</span>;
     case "down":
-      return <span className="pill pill--bad">🔴 Ollama 연결 안 됨</span>;
+      return <span className="pill pill--bad">Ollama 연결 안 됨</span>;
     case "nomodel":
-      return <span className="pill pill--warn">🟡 Ollama 연결 · 모델 미설치</span>;
+      return <span className="pill pill--warn">Ollama 연결 · 모델 미설치</span>;
     default:
-      return <span className="pill pill--plain">🌐 외부 엔진</span>;
+      return <span className="pill pill--plain">외부 엔진</span>;
   }
 }
 
 function EmbedPill({ embed }: { embed: EmbedState }) {
-  if (embed.state === "idle") return <span className="pill pill--plain">🧠 임베딩: 첫 질문 때 준비</span>;
-  if (embed.state === "ready") return <span className="pill pill--ok">🧠 임베딩 준비됨{embed.fromCache ? " (캐시)" : ""}</span>;
-  if (embed.state === "error") return <span className="pill pill--bad" title={embed.message}>🧠 임베딩 오류</span>;
+  if (embed.state === "idle") return <span className="pill pill--plain">임베딩: 첫 질문 때 준비</span>;
+  if (embed.state === "ready") return <span className="pill pill--ok">임베딩 준비됨{embed.fromCache ? " (캐시)" : ""}</span>;
+  if (embed.state === "error") return <span className="pill pill--bad" title={embed.message}>임베딩 오류</span>;
   const pct = Math.round((embed.p?.overall ?? 0) * 100);
   return (
     <span className="pill pill--load" title={embed.p?.file}>
-      🧠 {embed.p?.fromCache ? "캐시에서 읽는 중" : "모델 받는 중"} {pct}%
+      {embed.p?.fromCache ? "캐시에서 읽는 중" : "모델 받는 중"} {pct}%
       <span className="bar" aria-hidden>
         <span style={{ width: `${pct}%` }} />
       </span>

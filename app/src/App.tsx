@@ -209,16 +209,16 @@ export default function App() {
             />
             {busy ? (
               <button type="button" className="btn btn--stop" onClick={() => abortRef.current?.abort()}>
-                ⏹ 중지
+                중지
               </button>
             ) : (
               <button type="submit" className="btn btn--primary" disabled={!input.trim() || !retriever}>
-                보내기 ✈️
+                보내기
               </button>
             )}
           </form>
           <p className="composer__warn">
-            🔒 실명·연락처·주민등록번호 등 <b>실제 개인정보는 입력하지 마세요.</b> 답변은 법률 자문이 아니에요.
+            실명·연락처·주민등록번호 등 <b>실제 개인정보는 입력하지 마세요.</b> 답변은 법률 자문이 아니에요.
             <button className="link-btn" onClick={exportFeedback}>
               피드백 내보내기
             </button>

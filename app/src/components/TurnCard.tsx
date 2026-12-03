@@ -61,7 +61,7 @@ export function TurnCard({
 
           {turn.retrieval?.weak && (
             <div className="banner banner--warn" role="status">
-              ⚠️ <b>약한 근거</b> — 가장 비슷한 자료의 유사도가 {turn.retrieval.topCosine.toFixed(2)}로 낮아요. 자료 범위 밖 질문일 수 있어요.
+              <b>약한 근거</b> — 가장 비슷한 자료의 유사도가 {turn.retrieval.topCosine.toFixed(2)}로 낮아요. 자료 범위 밖 질문일 수 있어요.
             </div>
           )}
 
@@ -72,19 +72,19 @@ export function TurnCard({
           )}
           {generating && (
             <button className="btn btn--ghost btn--small" onClick={onStop}>
-              ⏹ 그만 쓰기
+              그만 쓰기
             </button>
           )}
-          {turn.stopped && <p className="muted small">⏹ 중지했어요. 여기까지 받은 답변이에요.</p>}
+          {turn.stopped && <p className="muted small">중지했어요. 여기까지 받은 답변이에요.</p>}
           {turn.answerError && (
             <div className="banner banner--error" role="alert">
-              <p>😵 {turn.answerError}</p>
+              <p>{turn.answerError}</p>
               <div className="row">
                 <button className="btn btn--small" onClick={onRetry} disabled={busy}>
-                  🔄 다시 시도
+                  다시 시도
                 </button>
                 <button className="btn btn--ghost btn--small" onClick={onOpenSettings}>
-                  ⚙️ 엔진 설정 열기
+                  엔진 설정 열기
                 </button>
               </div>
             </div>
@@ -93,7 +93,7 @@ export function TurnCard({
           {hits.length > 0 && (
             <section className="sources" aria-label="출처">
               <div className="sources__head">
-                <span>📚 {citedSet.size ? `답변에 인용된 자료 ${citedSet.size}개` : "검색된 자료"}</span>
+                <span>{citedSet.size ? `답변에 인용된 자료 ${citedSet.size}개` : "검색된 자료"}</span>
                 <button className="link-btn" onClick={() => setShowAll((v) => !v)}>
                   {showAll ? "접기" : `검색된 ${hits.length}개 모두 보기`}
                 </button>
@@ -136,7 +136,7 @@ function JudgeStrip({ turn, onOpen, onRejudge }: { turn: Turn; onOpen: () => voi
   return (
     <section className="judge" aria-label="근거 확인 (자동 판정)">
       <div className="judge__label">
-        🔎 <b>근거 확인</b> <span className="muted small">AI 자동 판정 · 출처가 있는 답인지 확인해요</span>
+        <b>근거 확인</b> <span className="muted small">AI 자동 판정 · 출처가 있는 답인지 확인해요</span>
       </div>
       {turn.steps.judge === "run" && <p className="muted small">판정 중…</p>}
       {j && (
@@ -145,7 +145,7 @@ function JudgeStrip({ turn, onOpen, onRejudge }: { turn: Turn; onOpen: () => voi
           <Flag ok={j.grounded} yes="자료 기반" no="자료 밖 내용 섞임" />
           <Flag ok={j.noHalluc} yes="지어낸 내용 없음" no="지어낸 내용 의심" />
           <Flag ok={j.cited} yes="[ID] 인용" no="[ID] 인용 없음" />
-          {j.refusal && <span className="flag flag--info">🙅 자료 없음 안내</span>}
+          {j.refusal && <span className="flag flag--info">자료 없음 안내</span>}
           <button className="link-btn" onClick={onOpen}>
             상세 보기
           </button>
@@ -165,7 +165,7 @@ function JudgeStrip({ turn, onOpen, onRejudge }: { turn: Turn; onOpen: () => voi
       )}
       {c && c.cited.length > 0 && (
         <p className="small muted">
-          🧮 인용 대조(코드 계산): 인용한 {c.cited.length}개 중 {c.valid.length}개가 실제 검색 결과에 있어요
+          인용 대조(코드 계산): 인용한 {c.cited.length}개 중 {c.valid.length}개가 실제 검색 결과에 있어요
           {c.invalid.length > 0 && <b className="danger"> · 없는 ID: {c.invalid.join(", ")}</b>}
         </p>
       )}
@@ -174,7 +174,7 @@ function JudgeStrip({ turn, onOpen, onRejudge }: { turn: Turn; onOpen: () => voi
 }
 
 const Flag = ({ ok, yes, no }: { ok: boolean; yes: string; no: string }) => (
-  <span className={`flag flag--${ok ? "ok" : "no"}`}>{ok ? `✅ ${yes}` : `⚠️ ${no}`}</span>
+  <span className={`flag flag--${ok ? "ok" : "no"}`}>{ok ? yes : no}</span>
 );
 
 function FeedbackBox({ turn }: { turn: Turn }) {
@@ -201,14 +201,14 @@ function FeedbackBox({ turn }: { turn: Turn }) {
   return (
     <section className="feedback" aria-label="도움 정도 (사람 평가)">
       <div className="judge__label">
-        💬 <b>도움이 됐나요?</b> <span className="muted small">사람 평가 · 답변이 읽기 쉽고 쓸모 있었는지</span>
+        <b>도움이 됐나요?</b> <span className="muted small">사람 평가 · 답변이 읽기 쉽고 쓸모 있었는지</span>
       </div>
       <div className="row">
         <button className={`vote ${vote === "up" ? "vote--on" : ""}`} aria-pressed={vote === "up"} onClick={() => { setVote("up"); save("up", memo); }}>
-          👍 도움돼요
+          도움돼요
         </button>
         <button className={`vote ${vote === "down" ? "vote--on" : ""}`} aria-pressed={vote === "down"} onClick={() => { setVote("down"); save("down", memo); }}>
-          👎 아쉬워요
+          아쉬워요
         </button>
         <input
           className="input input--memo"
@@ -246,7 +246,7 @@ function EvidenceModal({ hit, onClose }: { hit: Hit; onClose: () => void }) {
           <dd>{c.retrievedAt}</dd>
         </dl>
         <a className="btn" href={c.url} target="_blank" rel="noopener noreferrer">
-          🔗 원문 열기 ({new URL(c.url).hostname})
+          원문 열기 ({new URL(c.url).hostname})
         </a>
         {c.sourceType === "guide" && <p className="small muted">안내서는 법 조문이 아니라 개인정보보호위원회의 해석·실무 참고 자료예요. 원문은 게시물의 첨부 PDF에서 쪽수로 찾을 수 있어요.</p>}
       </div>

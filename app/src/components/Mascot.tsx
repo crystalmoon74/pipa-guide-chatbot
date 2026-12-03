@@ -16,13 +16,6 @@ export function Mascot({ mood = "happy", size = 96 }: { mood?: Mood; size?: numb
       <path d="M38 52 V38 a22 22 0 0 1 44 0 V52" fill="none" stroke="var(--mascot-ring)" strokeWidth="9" strokeLinecap="round" />
       {/* 몸통 */}
       <rect x="18" y="46" width="84" height="64" rx="28" fill="var(--mascot-body)" />
-      <rect x="18" y="46" width="84" height="64" rx="28" fill="url(#shine)" opacity=".35" />
-      <defs>
-        <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" />
-          <stop offset=".6" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
       {/* 볼 */}
       <ellipse cx="36" cy="86" rx="8" ry="5" fill="var(--mascot-blush)" />
       <ellipse cx="84" cy="86" rx="8" ry="5" fill="var(--mascot-blush)" />
@@ -68,7 +61,7 @@ export function Mascot({ mood = "happy", size = 96 }: { mood?: Mood; size?: numb
       )}
       {mood === "oops" && <path d="M100 52 q4 8 0 12 q-4 -4 0 -12z" fill="#8ecbf0" />}
       {mood === "sleep" && (
-        <text x="94" y="34" fontFamily="Jua, sans-serif" fontSize="18" fill="var(--mascot-ring)">
+        <text x="94" y="34" fontFamily="Schibsted Grotesk, sans-serif" fontWeight="800" fontSize="18" fill="var(--mascot-ring)">
           z
         </text>
       )}

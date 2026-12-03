@@ -26,16 +26,16 @@ export function SettingsPanel({ value, onSave, onClose }: { value: Settings; onS
   };
 
   return (
-    <Modal title="⚙️ 엔진 · 검색 설정" onClose={onClose} wide>
+    <Modal title="엔진 · 검색 설정" onClose={onClose} wide>
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === "gen"} className={`tab ${tab === "gen" ? "tab--on" : ""}`} onClick={() => setTab("gen")}>
-          ✍️ 답변 엔진
+          답변 엔진
         </button>
         <button role="tab" aria-selected={tab === "judge"} className={`tab ${tab === "judge" ? "tab--on" : ""}`} onClick={() => setTab("judge")}>
-          🔎 판정 엔진
+          판정 엔진
         </button>
         <button role="tab" aria-selected={tab === "search"} className={`tab ${tab === "search" ? "tab--on" : ""}`} onClick={() => setTab("search")}>
-          📚 검색·프롬프트
+          검색·프롬프트
         </button>
       </div>
 
@@ -110,11 +110,11 @@ export function SettingsPanel({ value, onSave, onClose }: { value: Settings; onS
         </div>
       )}
 
-      {externalOn && <div className="banner banner--warn small">🌐 외부 API를 쓰면 질문과 검색된 근거가 그 서비스로 전송돼요. 실명·연락처 같은 실제 개인정보는 넣지 마세요.</div>}
+      {externalOn && <div className="banner banner--warn small">외부 API를 쓰면 질문과 검색된 근거가 그 서비스로 전송돼요. 실명·연락처 같은 실제 개인정보는 넣지 마세요.</div>}
 
       <div className="row space modal__foot">
         <button className="btn btn--ghost" onClick={() => setS(defaultSettings())}>
-          ↩️ 기본값(로컬 Ollama)으로
+          기본값(로컬 Ollama)으로
         </button>
         <div className="row">
           <button className="btn btn--ghost" onClick={onClose}>
@@ -177,7 +177,7 @@ function EngineForm({ slot, cfg, remember, onChange }: { slot: EngineSlot; cfg: 
           onChange={(e) => set({ apiKey: e.target.value.trim() })}
         />
         <button className="btn btn--ghost btn--small" onClick={() => setShowKey((v) => !v)} aria-label={showKey ? "Key 가리기" : "Key 보기"}>
-          {showKey ? "🙈" : "👀"}
+          {showKey ? "숨기기" : "보기"}
         </button>
         <button
           className="btn btn--ghost btn--small"
@@ -238,11 +238,11 @@ function EngineForm({ slot, cfg, remember, onChange }: { slot: EngineSlot; cfg: 
             setTesting(false);
           }}
         >
-          {testing ? "확인 중…" : "🔌 연결 테스트"}
+          {testing ? "확인 중…" : "연결 테스트"}
         </button>
         {conn && (
           <span className={`conn conn--${conn.status}`} role="status">
-            {{ ok: "✅ 정상", network: "📡 연결 실패/CORS 차단", auth: "🔑 인증 실패", model: "🧩 모델 없음", http: "⚠️ 오류" }[conn.status]} — {conn.message}
+            {{ ok: "정상", network: "연결 실패/CORS 차단", auth: "인증 실패", model: "모델 없음", http: "오류" }[conn.status]} — {conn.message}
           </span>
         )}
       </div>
