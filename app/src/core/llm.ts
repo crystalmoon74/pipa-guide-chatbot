@@ -78,7 +78,31 @@ function headers(cfg: EngineConfig): Record<string, string> {
   if (cfg.kind === "openai" && cfg.apiKey) h.Authorization = `Bearer ${cfg.apiKey}`;
   if (cfg.kind === "gemini" && cfg.apiKey) h["x-goog-api-key"] = cfg.apiKey;
   if (cfg.kind === "ollama" && cfg.apiKey) h.Authorization = `Bearer ${cfg.apiKey}`;
+  // ngrok 무료 터널은 브라우저 요청에 경고 페이지(ERR_NGROK_6024, CORS 헤더 없음)를 돌려준다. 이 헤더가 있으면 건너뛴다.
+  if (isNgrok(cfg.baseUrl)) h["ngrok-skip-browser-warning"] = "1";
   return h;
+}
+
+/**
+ * vLLM·SGLang 등에서 돌리는 Qwen3 계열은 기본이 생각(thinking) 모드라, 한국어 질문에서 생각이 끝나지 않아 시간 초과가 난다.
+ * Ollama 경로의 think:false 와 같게 chat_template_kwargs 로 끈다. OpenAI 공식 API 는 모르는 필드를 거절하므로 보내지 않는다.
+ */
+function openaiExtras(cfg: EngineConfig): Record<string, unknown> {
+  if (!/qwen3/i.test(cfg.model)) return {};
+  try {
+    if (new URL(cfg.baseUrl).hostname === "api.openai.com") return {};
+  } catch {
+    return {};
+  }
+  return { chat_template_kwargs: { enable_thinking: false } };
+}
+
+function isNgrok(url: string): boolean {
+  try {
+    return /(^|\.)ngrok(-free)?\.(app|dev|io)$/.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
 }
 
 function geminiBody(messages: ChatMessage[], temperature: number, json: boolean) {
@@ -162,7 +186,7 @@ export async function* streamChat(cfg: EngineConfig, messages: ChatMessage[], si
       method: "POST",
       headers: headers(cfg),
       signal,
-      body: JSON.stringify({ model: cfg.model, stream: true, temperature: cfg.temperature, messages }),
+      body: JSON.stringify({ model: cfg.model, stream: true, temperature: cfg.temperature, messages, ...openaiExtras(cfg) }),
     });
     for await (const line of readLines(res, signal)) {
       if (!line.startsWith("data:")) continue;
@@ -218,7 +242,7 @@ export async function completeJSON(cfg: EngineConfig, messages: ChatMessage[], s
       method: "POST",
       headers: headers(cfg),
       signal,
-      body: JSON.stringify({ model: cfg.model, temperature: 0, messages, response_format: { type: "json_object" } }),
+      body: JSON.stringify({ model: cfg.model, temperature: 0, messages, response_format: { type: "json_object" }, ...openaiExtras(cfg) }),
     });
     const obj = await res.json();
     return String(obj.choices?.[0]?.message?.content ?? "");
