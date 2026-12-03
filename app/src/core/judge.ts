@@ -49,14 +49,51 @@ export function extractCitedIds(answer: string): string[] {
 }
 
 export interface CitationCheck {
+  /** 답변에 적힌 그대로의 ID (중복 제거) */
   cited: string[];
+  /** 검색 결과에 있는 ID (보정 후, 중복 제거) */
   valid: string[];
+  /** 보정해도 검색 결과에 없는 ID */
   invalid: string[];
+  /** 모델이 꼬리 번호를 덧붙여 쓴 ID → 맞춘 검색 결과 ID */
+  corrected: { from: string; to: string }[];
+}
+
+/**
+ * 모델이 검색 결과 ID 뒤에 호·항 번호를 덧붙여 쓴 경우(예: PIPA-A24_2-P1-P1, PIPA-A22-P1-P7)
+ * 끝의 "-조각"을 하나씩 떼어 검색 결과 ID와 정확히 같아지면 그 ID로 맞춘다.
+ * 조문 단위(앞 세 조각, 예: PIPA-A15-P1)보다 짧게는 떼지 않고, 검색 결과에 있는 ID로만 맞춘다.
+ */
+export function resolveId(id: string, known: Set<string>): string | null {
+  if (known.has(id)) return id;
+  const parts = id.split("-");
+  for (let n = parts.length - 1; n >= 3; n--) {
+    const cand = parts.slice(0, n).join("-");
+    if (known.has(cand)) return cand;
+  }
+  return null;
 }
 
 /** 답변의 [ID]가 실제 검색 결과에 있는지 코드로 대조한다 (모델 판정과 별개) */
 export function checkCitations(answer: string, hits: Hit[]): CitationCheck {
   const ids = new Set(hits.map((h) => h.chunk.id));
   const cited = extractCitedIds(answer);
-  return { cited, valid: cited.filter((c) => ids.has(c)), invalid: cited.filter((c) => !ids.has(c)) };
+  const valid = new Set<string>();
+  const invalid: string[] = [];
+  const corrected: { from: string; to: string }[] = [];
+  for (const c of cited) {
+    const r = resolveId(c, ids);
+    if (!r) invalid.push(c);
+    else {
+      valid.add(r);
+      if (r !== c) corrected.push({ from: c, to: r });
+    }
+  }
+  return { cited, valid: [...valid], invalid, corrected };
+}
+
+/** 판정 엔진에 넘기기 전에, 보정할 수 있는 ID 를 검색 결과 ID 로 바꿔 쓴다 */
+export function normalizeCitations(answer: string, hits: Hit[]): string {
+  const ids = new Set(hits.map((h) => h.chunk.id));
+  return answer.replace(ID_RE, (t) => (/[0-9]/.test(t) ? (resolveId(t, ids) ?? t) : t));
 }

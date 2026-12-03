@@ -165,7 +165,8 @@ function JudgeStrip({ turn, onOpen, onRejudge }: { turn: Turn; onOpen: () => voi
       )}
       {c && c.cited.length > 0 && (
         <p className="small muted">
-          인용 대조(코드 계산): 인용한 {c.cited.length}개 중 {c.valid.length}개가 실제 검색 결과에 있어요
+          인용 대조(코드 계산): 인용한 {c.cited.length}개 중 {c.cited.length - c.invalid.length}개가 실제 검색 결과에 있어요
+          {c.corrected?.length > 0 && <> (번호를 덧붙여 쓴 {c.corrected.length}개는 검색 결과 ID로 맞춤)</>}
           {c.invalid.length > 0 && <b className="danger"> · 없는 ID: {c.invalid.join(", ")}</b>}
         </p>
       )}

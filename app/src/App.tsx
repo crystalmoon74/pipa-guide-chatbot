@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { listModels, LlmError } from "./core/llm.ts";
+import { isLocalUrl, listModels, LlmError } from "./core/llm.ts";
 import { Retriever } from "./core/retrieval.ts";
 import type { VectorStore } from "./core/types.ts";
 import { Landing } from "./components/Landing.tsx";
@@ -10,7 +10,7 @@ import { TurnCard } from "./components/TurnCard.tsx";
 import { loadEmbedder, type BrowserEmbedder } from "./lib/embedder.ts";
 import { exportFeedback } from "./lib/feedback.ts";
 import { judgeTurn, newTurn, runTurn, type Turn } from "./lib/pipeline.ts";
-import { loadSettings, saveSettings, type Settings } from "./lib/settings.ts";
+import { externalAck, judgeEngine, loadSettings, saveSettings, type Settings } from "./lib/settings.ts";
 
 const EXAMPLES = [
   "개인정보를 동의 없이 수집할 수 있는 경우는?",
@@ -65,20 +65,22 @@ export default function App() {
     return c;
   }, [store]);
 
-  // 엔진 상태 (Ollama 면 /api/tags 로 연결·모델 설치 여부를 따로 확인)
+  // 엔진 상태: Ollama(/api/tags)·OpenAI 호환(/models)은 모델 목록으로 연결·모델 여부를 확인. Gemini 는 확인하지 않는다
   const checkHealth = useCallback(async () => {
-    if (settings.gen.kind !== "ollama") return setHealth({ state: "external" });
+    if (settings.gen.kind === "gemini") return setHealth({ state: "external" });
     setHealth({ state: "checking" });
     try {
       const models = await listModels(settings.gen, AbortSignal.timeout(5000));
       setHealth(models.includes(settings.gen.model) ? { state: "ok", models } : { state: "nomodel", models });
     } catch (e) {
+      // 모델 목록 API 가 없는 OpenAI 호환 서버는 연결 실패로 보지 않는다
+      if (settings.gen.kind === "openai" && e instanceof LlmError && !["network", "auth", "timeout"].includes(e.kind)) return setHealth({ state: "external" });
       setHealth({
         state: "down",
         message:
           e instanceof LlmError
             ? e.message
-            : "Ollama에 연결하지 못했어요. Ollama를 켜고, 배포 주소라면 OLLAMA_ORIGINS 설정을 확인한 뒤 다시 연결을 눌러 주세요.",
+            : "답변 엔진에 연결하지 못했어요. 엔진 설정의 주소를 확인한 뒤 다시 연결을 눌러 주세요.",
       });
     }
   }, [settings.gen]);
@@ -105,6 +107,17 @@ export default function App() {
   const ask = async (q: string) => {
     const question = q.trim();
     if (!question || busy || !retriever) return;
+    // 기본 엔진(vLLM)도 외부 서버라, 탭마다 첫 질문을 보내기 전에 한 번 확인을 받는다
+    const external = !isLocalUrl(settings.gen.baseUrl) || !isLocalUrl(judgeEngine(settings).baseUrl);
+    if (external && !externalAck.get()) {
+      const ok = window.confirm(
+        `질문과 검색된 근거 자료가 외부 엔진(${settings.gen.baseUrl})으로 전송됩니다.
+실명·연락처 같은 실제 개인정보는 입력하지 마세요.
+계속할까요?`,
+      );
+      if (!ok) return;
+      externalAck.set();
+    }
     setInput("");
     const turn = newTurn(question, settings);
     setTurns((ts) => [...ts, turn]);

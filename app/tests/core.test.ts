@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { bm25Scores, buildIndex, expandQuery, tokenize } from "../src/core/bm25.ts";
-import { checkCitations, extractCitedIds, parseJudge } from "../src/core/judge.ts";
+import { checkCitations, extractCitedIds, normalizeCitations, parseJudge, resolveId } from "../src/core/judge.ts";
 import { buildMessages, nowKST } from "../src/core/prompt.ts";
 import { DEFAULT_RETRIEVAL, Retriever } from "../src/core/retrieval.ts";
 import { isLocalUrl } from "../src/core/llm.ts";
@@ -92,6 +92,23 @@ test("checkCitations: 검색 결과에 없는 ID 는 invalid", () => {
   // 모델이 접두어를 잘못 쓴 ID 도 무효로 잡는다 (Q2 실패 사례)
   assert.deepEqual(checkCitations("[PIPA-A75-P2-H8_14, PIA-A75-P2-H1_7]", [hit("PIPA-A75-P2-H8_14")]).invalid, ["PIA-A75-P2-H1_7"]);
   assert.deepEqual(extractCitedIds("PDF 파일과 A-B, CCTV-1 표기는 ID가 아님"), []);
+});
+
+test("resolveId: 꼬리 번호를 덧붙인 ID 를 검색 결과 ID 로 맞춘다 (vLLM Q2·Q4 사례)", () => {
+  const known = new Set(["PIPA-A24_2-P1", "PIPA-A75-P2-H8_14", "PIPC-GUIDE-07", "PIPA-A22-P1"]);
+  assert.equal(resolveId("PIPA-A24_2-P1-P1", known), "PIPA-A24_2-P1");
+  assert.equal(resolveId("PIPA-A75-P2-H8_14-P9", known), "PIPA-A75-P2-H8_14");
+  assert.equal(resolveId("PIPC-GUIDE-07-P1", known), "PIPC-GUIDE-07");
+  assert.equal(resolveId("PIPA-A22-P1", known), "PIPA-A22-P1");
+  // 조문 단위보다 짧게 떼지 않는다: PIPA-A22 로 맞추지 않음
+  assert.equal(resolveId("PIPA-A22-P3", known), null);
+  assert.equal(resolveId("PIPA-A71-P0-H7_10-P9", known), null);
+  const hits = [hit("PIPA-A24_2-P1"), hit("PIPC-GUIDE-07")];
+  const c = checkCitations("[PIPA-A24_2-P1-P1] [PIPA-A24_2-P1-P2] [PIPC-GUIDE-07-P1] [PIPA-A99-P1]", hits);
+  assert.deepEqual(c.valid, ["PIPA-A24_2-P1", "PIPC-GUIDE-07"]);
+  assert.deepEqual(c.invalid, ["PIPA-A99-P1"]);
+  assert.equal(c.corrected.length, 3);
+  assert.equal(normalizeCitations("근거 [PIPA-A24_2-P1-P2], 없음 [PIPA-A99-P1]", hits), "근거 [PIPA-A24_2-P1], 없음 [PIPA-A99-P1]");
 });
 
 test("isLocalUrl: 로컬 주소만 true", () => {

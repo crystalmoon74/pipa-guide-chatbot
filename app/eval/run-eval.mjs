@@ -5,6 +5,8 @@
 //   node eval/run-eval.mjs variants      E4 프롬프트 변형 short / strict-cite 로 Q1~Q6 다시 답변 (판정 생략, 코드 인용 검사만)
 //
 // 환경 변수: EVAL_MODEL (기본 qwen3.5:4b), EVAL_JUDGE_MODEL (기본 = EVAL_MODEL), OLLAMA_URL (기본 http://localhost:11434)
+//   EVAL_KIND=openai + EVAL_BASE_URL=https://…/v1 이면 OpenAI 호환 엔진(vLLM 등)으로 돌린다. Key 는 EVAL_API_KEY (선택)
+//   EVAL_TAG=vllm 이면 결과를 main-vllm.json 처럼 따로 저장한다 (기존 결과를 덮어쓰지 않게)
 // 결과: eval/results/<mode>.json  (README 표는 이 파일에서 옮겨 적는다)
 
 import fs from "node:fs";
@@ -13,7 +15,7 @@ import { createNodeEmbedder } from "../scripts/embedder-node.ts";
 import { Retriever, DEFAULT_RETRIEVAL } from "../src/core/retrieval.ts";
 import { buildJudgeMessages, buildMessages } from "../src/core/prompt.ts";
 import { completeJSON, streamChat } from "../src/core/llm.ts";
-import { checkCitations, parseJudge } from "../src/core/judge.ts";
+import { checkCitations, normalizeCitations, parseJudge } from "../src/core/judge.ts";
 
 const MODE = process.argv[2] ?? "retrieval";
 const OUT = path.join(import.meta.dirname, "results");
@@ -21,8 +23,10 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const MODEL = process.env.EVAL_MODEL ?? "qwen3.5:4b";
 const JUDGE_MODEL = process.env.EVAL_JUDGE_MODEL ?? MODEL;
-const BASE = process.env.OLLAMA_URL ?? "http://localhost:11434";
-const gen = { kind: "ollama", baseUrl: BASE, model: MODEL, temperature: 0.2 };
+const KIND = process.env.EVAL_KIND ?? "ollama";
+const BASE = process.env.EVAL_BASE_URL ?? process.env.OLLAMA_URL ?? "http://localhost:11434";
+const TAG = process.env.EVAL_TAG ? `-${process.env.EVAL_TAG}` : "";
+const gen = { kind: KIND, baseUrl: BASE, model: MODEL, temperature: 0.2, ...(process.env.EVAL_API_KEY ? { apiKey: process.env.EVAL_API_KEY } : {}) };
 const judgeCfg = { ...gen, model: JUDGE_MODEL, temperature: 0 };
 
 // 고정 질문 (PRD §9.1). expect = 정답 조문 ID 접두사 (검색 적중·조문 정확성 점검용)
@@ -175,7 +179,7 @@ async function answerOne(x, variant, withJudge) {
   if (withJudge) {
     const t1 = Date.now();
     try {
-      const raw = await completeJSON(judgeCfg, buildJudgeMessages(x.q, r.hits, answer), AbortSignal.timeout(300_000));
+      const raw = await completeJSON(judgeCfg, buildJudgeMessages(x.q, r.hits, normalizeCitations(answer, r.hits)), AbortSignal.timeout(300_000));
       out.judge = parseJudge(raw);
     } catch (e) {
       out.judgeError = e.message;
@@ -183,14 +187,14 @@ async function answerOne(x, variant, withJudge) {
     out.judgeSec = +((Date.now() - t1) / 1000).toFixed(1);
   }
   const j = out.judge ? `판정 score=${out.judge.score} cited=${out.judge.cited} refusal=${out.judge.refusal}` : out.judgeError ? `판정 실패: ${out.judgeError}` : "";
-  console.log(`${x.id} [${variant}] ${out.genSec}s ${out.chars}자 인용 ${citation.valid.length}개(무효 ${citation.invalid.length}) 정답조문인용=${out.citedExpected} 거절형=${out.refusalLike} ${j}`);
+  console.log(`${x.id} [${variant}] ${out.genSec}s ${out.chars}자 인용 ${citation.valid.length}개(보정 ${citation.corrected.length}, 무효 ${citation.invalid.length}) 정답조문인용=${out.citedExpected} 거절형=${out.refusalLike} ${j}`);
   return out;
 }
 
 async function runMain() {
   const results = [];
   for (const x of QUESTIONS) results.push(await answerOne(x, "base", true));
-  save("main", { meta: { model: MODEL, judgeModel: JUDGE_MODEL, date: new Date().toISOString() }, results });
+  save(`main${TAG}`, { meta: { kind: KIND, model: MODEL, judgeModel: JUDGE_MODEL, date: new Date().toISOString() }, results });
 }
 
 async function runVariants() {
@@ -198,7 +202,7 @@ async function runVariants() {
   for (const variant of ["short", "strict-cite"]) {
     for (const x of QUESTIONS.slice(0, 6)) results.push(await answerOne(x, variant, false));
   }
-  save("variants", { meta: { model: MODEL, date: new Date().toISOString() }, results });
+  save(`variants${TAG}`, { meta: { kind: KIND, model: MODEL, date: new Date().toISOString() }, results });
 }
 
 if (MODE === "retrieval") await retrievalExperiments();

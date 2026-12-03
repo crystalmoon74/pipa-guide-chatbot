@@ -58,6 +58,7 @@ export function Landing({ onStart, chunkCount, counts }: { onStart: () => void; 
               답변 속 <span className="cite cite--law">PIPA-A15-P1</span> 같은 칩을 누르면 근거 조문이 열려요
             </li>
             <li>약한 근거 배지가 보이면 자료 범위 밖일 수 있어요</li>
+            <li>첫 질문 때 브라우저가 임베딩 모델(약 200MB)을 한 번 내려받아요. 다음부터는 캐시를 써요</li>
             <li>근거 확인 점수는 AI 자동 판정, 도움돼요·아쉬워요는 사람 평가예요 — 둘은 달라요</li>
           </ul>
         </div>
@@ -67,26 +68,11 @@ export function Landing({ onStart, chunkCount, counts }: { onStart: () => void; 
             지킴이는 <b>법률 자문이 아니에요.</b> 관련 조문과 요건을 정리해 드릴 뿐, 최종 판단은 <b>개인정보보호 담당 부서</b>에 확인하세요.
           </p>
           <p>
-            질문에 <b>실명·연락처·주민등록번호 같은 실제 개인정보를 넣지 마세요.</b> 기본 설정에서는 질문이 이 PC의 Ollama로만 가지만, 외부 엔진을 고르면 그 서비스로 전송돼요.
+            질문에 <b>실명·연락처·주민등록번호 같은 실제 개인정보를 넣지 마세요.</b> 기본 설정에서는 질문과 검색된 근거가 Colab에서 돌아가는 vLLM 서버(ngrok 터널)로 전송돼요. 설정에서 이 PC의 Ollama를 고르면 PC 밖으로 나가지 않아요.
           </p>
         </div>
       </section>
 
-      <section className="howto card">
-        <h2>처음 쓰기 전에 (1회)</h2>
-        <ol>
-          <li>
-            <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">
-              Ollama
-            </a>
-            를 설치하고 터미널에서 <code>ollama pull qwen3.5:2b</code>
-          </li>
-          <li>
-            배포 주소에서 쓸 때는 <code>OLLAMA_ORIGINS</code>에 이 사이트 주소(경로 제외)를 넣고 Ollama를 다시 켜요. 자세한 방법은 README에 있어요.
-          </li>
-          <li>첫 질문 때 브라우저가 임베딩 모델(약 200MB)을 한 번 내려받아요. 다음부터는 캐시를 써요.</li>
-        </ol>
-      </section>
     </main>
   );
 }

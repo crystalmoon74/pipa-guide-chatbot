@@ -9,7 +9,7 @@
 | --- | --- | --- | --- |
 | 1 | API Key 노출 (저장소·빌드 결과물·URL·로그·복사 내용) | ✅ 통과 | 아래 §1 |
 | 2 | API Key 저장 위치 | ✅ 통과 | 기본 sessionStorage, 선택 시에만 localStorage |
-| 3 | 사용자 입력의 외부 전송 | ✅ 통과 (경고 + 확인) | 기본 엔진은 로컬 Ollama. 외부 주소는 첫 저장 때 확인창 |
+| 3 | 사용자 입력의 외부 전송 | ⚠ 주의 (경고 + 확인) | v1.1부터 기본 엔진이 **Colab vLLM(외부 서버)**. 탭마다 첫 질문 전·외부 주소 저장 때 확인창, 랜딩·입력창 경고. PC 밖으로 보내지 않으려면 Ollama 선택 |
 | 4 | localStorage 저장 범위 | ⚠️ 주의 (잔여 위험) | 피드백에 질문·답변이 남음 (§4) |
 | 5 | XSS (답변·청크 렌더링) | ✅ 통과 | `innerHTML`·`dangerouslySetInnerHTML`·`eval` 사용 없음 |
 | 6 | 외부 링크 | ✅ 통과 | 모든 `target="_blank"`에 `rel="noopener noreferrer"`, 문서에 `referrer: no-referrer` |
@@ -42,9 +42,11 @@
 
 ## 3. 사용자 입력의 외부 전송
 
-- **기본값**: 질문 임베딩은 브라우저 안(ONNX Runtime WASM)에서 합니다. 답변·판정은 **로컬 Ollama(`localhost:11434`)**로만 보냅니다. 질문이 인터넷으로 나가지 않습니다.
+- **기본값 (v1.1)**: 질문 임베딩은 브라우저 안(ONNX Runtime WASM)에서 합니다. 답변·판정은 **Colab에서 띄운 vLLM(ngrok 터널 `*.ngrok-free.dev`)**으로 보냅니다. 즉 **질문과 검색된 근거가 인터넷을 거쳐 Colab 서버로 나갑니다.** 탭마다 첫 질문을 보내기 전에 확인창(`App.tsx`, `externalAck`)을 띄웁니다. 엔진에 API Key는 없습니다(터널 주소를 아는 사람은 누구나 호출 가능 → 남은 위험).
+- **로컬 Ollama 선택 시**: 답변·판정이 `localhost:11434`로만 가서 질문이 PC 밖으로 나가지 않습니다.
+- **ngrok 헤더**: ngrok 주소에만 `ngrok-skip-browser-warning: 1` 헤더를 붙입니다. 값에 개인정보·Key는 없습니다.
 - **외부 엔진**: 주소가 localhost가 아니면 설정 저장 때 "질문과 검색된 근거가 해당 서비스로 전송됩니다" 확인창을 띄웁니다. 탭마다 한 번 확인을 받습니다(`externalAck`). 상태 바에도 "외부 엔진" 표시가 나옵니다.
-- **기타 외부 요청**: 임베딩 모델 파일(`huggingface.co`, 첫 방문 때 1회 다운로드 후 Cache Storage)과 Google Fonts뿐입니다. 이 요청에는 질문이 들어가지 않습니다.
+- **기타 외부 요청**: 임베딩 모델 파일(`huggingface.co`, 첫 방문 때 1회 다운로드 후 Cache Storage), Google Fonts(Schibsted Grotesk), jsDelivr의 Pretendard 글꼴(`cdn.jsdelivr.net`, 버전 v1.3.9 고정)뿐입니다. 이 요청에는 질문이 들어가지 않습니다.
 - **수집 데이터**: 서버·분석 도구·쿠키가 없습니다.
 
 ## 4. localStorage 저장 범위
@@ -67,14 +69,15 @@
 
 ## 6. 외부 링크
 
-- `TurnCard.tsx`(원문 열기), `Landing.tsx`(Ollama 다운로드)의 `target="_blank"` 링크 2곳 모두 `rel="noopener noreferrer"`입니다.
+- `TurnCard.tsx`(원문 열기), `SettingsPanel.tsx`(Ollama 다운로드, Ollama 선택 시만 표시)의 `target="_blank"` 링크 2곳 모두 `rel="noopener noreferrer"`입니다.
 - `index.html`에 `<meta name="referrer" content="no-referrer">`를 둬서, 외부로 나갈 때 앱 주소를 넘기지 않습니다.
 
 ## 7. CSP (배포 빌드에만 적용, `app/vite.config.ts`)
 
 ```
 default-src 'self'; script-src 'self' 'wasm-unsafe-eval';
-style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com;
+style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net;
+font-src https://fonts.gstatic.com https://cdn.jsdelivr.net;
 img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*;
 worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'
 ```
@@ -94,7 +97,8 @@ worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'
 ## 9. 공급망 (모델·런타임)
 
 - 임베딩 모델은 `onnx-community/embeddinggemma-300m-ONNX`의 **커밋 해시 `5090578d…`**로 주소를 고정해 받습니다. 저장소 쪽 파일이 바뀌어도 다른 파일을 받지 않습니다.
-- ONNX Runtime WASM 파일은 Vite가 `node_modules`에서 번들해 같은 출처(`/assets/`)에서 제공합니다. 외부 CDN을 쓰지 않습니다.
+- ONNX Runtime WASM 파일은 Vite가 `node_modules`에서 번들해 같은 출처(`/assets/`)에서 제공합니다. 스크립트에는 외부 CDN을 쓰지 않습니다.
+- 글꼴 CSS(Pretendard)만 jsDelivr에서 받습니다. CSP가 `style-src`·`font-src`에만 이 주소를 허용하고 `script-src`는 `'self'`라, CDN이 바뀌어도 스크립트는 실행되지 않습니다.
 
 ## 10. 개인정보 입력
 
@@ -111,7 +115,8 @@ worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'
 
 | 위험 | 수준 | 대응 |
 | --- | --- | --- |
-| 사용자가 실제 개인정보를 입력 | 중 | 상시 경고. 기본 엔진은 로컬이라 외부 유출은 없음. 피드백 기록에는 남을 수 있음 → 개선 후보 기록 |
+| 사용자가 실제 개인정보를 입력 | **높음** (v1.1) | 기본 엔진이 외부(Colab vLLM)라 입력이 외부 서버로 전송됨. 상시 경고 + 탭마다 첫 질문 전 확인창. 민감한 환경에서는 Ollama 사용 권장. 피드백 기록에도 남을 수 있음 |
+| vLLM 터널에 인증 없음 | 중 | ngrok 주소를 아는 누구나 GPU를 쓸 수 있음. 과제 시연용으로만 쓰고, 계속 운영하려면 vLLM `--api-key` + 설정의 API Key 입력, 또는 ngrok 인증 사용 |
 | [기억]을 켠 Key가 localStorage에 남음 | 중 | 기본값은 sessionStorage. 공용 PC 사용 금지 안내, [Key 지우기] 제공 |
 | `connect-src https:` 범위가 넓음 | 낮음 | F12 기능상 필요. 스크립트 실행은 `'self'`로 막혀 있어 XSS로 이어지기 어려움 |
 | 답변 내용의 법적 정확성 | 중 | 보안 사항은 아니지만, 면책 문구·출처 칩·위법 확정 금지 규칙으로 대응 |

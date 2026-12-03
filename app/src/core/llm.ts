@@ -3,9 +3,21 @@
 
 import type { ChatMessage, EngineConfig, EngineKind } from "./types.ts";
 
+
+/**
+ * 기본 답변·판정 엔진: Colab 에서 띄운 vLLM (OpenAI 호환, ngrok 터널).
+ * Colab 런타임을 다시 켜면 ngrok 주소가 바뀔 수 있다 → 설정 화면에서 주소를 바꾸거나 이 값을 고쳐 다시 배포한다.
+ */
+export const DEFAULT_ENGINE: Omit<EngineConfig, "apiKey"> = {
+  kind: "openai",
+  baseUrl: "https://gaming-finlike-directive.ngrok-free.dev/v1",
+  model: "cyankiwi/Qwen3.5-4B-AWQ-4bit",
+  temperature: 0.2,
+};
+
 export const ENGINE_DEFAULTS: Record<EngineKind, Omit<EngineConfig, "apiKey">> = {
-  ollama: { kind: "ollama", baseUrl: "http://localhost:11434", model: "qwen3.5:2b", temperature: 0.2 },
-  openai: { kind: "openai", baseUrl: "https://api.openai.com/v1", model: "", temperature: 0.2 },
+  ollama: { kind: "ollama", baseUrl: "http://localhost:11434", model: "qwen3.5:4b", temperature: 0.2 },
+  openai: { ...DEFAULT_ENGINE },
   gemini: { kind: "gemini", baseUrl: "https://generativelanguage.googleapis.com/v1beta", model: "", temperature: 0.2 },
 };
 

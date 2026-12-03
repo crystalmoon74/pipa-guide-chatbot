@@ -3,7 +3,7 @@
 // - API Key 는 기본 sessionStorage(탭을 닫으면 삭제), "이 브라우저에 기억"을 켰을 때만 localStorage
 // - 모든 저장소 접근은 실패할 수 있으므로 try/catch
 
-import { ENGINE_DEFAULTS } from "../core/llm.ts";
+import { DEFAULT_ENGINE } from "../core/llm.ts";
 import { DEFAULT_RETRIEVAL } from "../core/retrieval.ts";
 import type { EngineConfig, PromptVariant, RetrievalOptions } from "../core/types.ts";
 
@@ -18,7 +18,8 @@ export interface Settings {
   variant: PromptVariant;
 }
 
-const SETTINGS_KEY = "pipa.settings.v1";
+// v2: 기본 엔진을 Ollama 에서 vLLM 으로 바꾸면서, 예전(v1) 저장값이 새 기본값을 가리지 않도록 키를 바꿨다
+const SETTINGS_KEY = "pipa.settings.v2";
 const keyName = (slot: EngineSlot) => `pipa.apikey.${slot}`;
 
 function safe<T>(fn: () => T, fallback: T): T {
@@ -31,8 +32,8 @@ function safe<T>(fn: () => T, fallback: T): T {
 
 export function defaultSettings(): Settings {
   return {
-    gen: { ...ENGINE_DEFAULTS.ollama, apiKey: "" },
-    judge: { ...ENGINE_DEFAULTS.ollama, apiKey: "" },
+    gen: { ...DEFAULT_ENGINE, apiKey: "" },
+    judge: { ...DEFAULT_ENGINE, apiKey: "" },
     judgeSameAsGen: true,
     rememberKey: { gen: false, judge: false },
     retrieval: { ...DEFAULT_RETRIEVAL },

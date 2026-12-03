@@ -41,7 +41,7 @@ export function StatusBar({
         지킴이
       </button>
       <div className="status-pills">
-        <Pill health={health} model={settings.gen.model} />
+        <Pill health={health} model={settings.gen.model} name={settings.gen.kind === "ollama" ? "Ollama" : "vLLM·API"} />
         <EmbedPill embed={embed} />
         <span className="pill pill--plain" title="답변 엔진 / 판정 엔진">
           답변 {engineLabel(settings.gen)} <span className="muted">· 판정 {settings.judgeSameAsGen ? "같은 엔진" : engineLabel(judgeEngine(settings))}</span>
@@ -53,7 +53,10 @@ export function StatusBar({
 
       {health.state === "down" && (
         <div className="banner banner--error banner--full" role="alert">
-          <span>{health.message}</span>
+          <span>
+            {health.message}
+            {settings.gen.kind === "openai" && " Colab 런타임과 ngrok 터널이 켜져 있는지, 주소가 바뀌지 않았는지도 확인해 주세요."}
+          </span>
           <button className="btn btn--small" onClick={onRetry}>
             다시 연결
           </button>
@@ -62,7 +65,15 @@ export function StatusBar({
       {health.state === "nomodel" && (
         <div className="banner banner--warn banner--full" role="alert">
           <span>
-            Ollama는 켜져 있지만 <b>{settings.gen.model}</b> 모델이 없어요. 터미널에서 <code>ollama pull {settings.gen.model}</code> 를 실행하거나,
+            {settings.gen.kind === "ollama" ? (
+              <>
+                Ollama는 켜져 있지만 <b>{settings.gen.model}</b> 모델이 없어요. 터미널에서 <code>ollama pull {settings.gen.model}</code> 를 실행하거나,
+              </>
+            ) : (
+              <>
+                엔진에 연결됐지만 <b>{settings.gen.model}</b> 모델이 없어요. 모델명을 확인하거나,
+              </>
+            )}
           </span>
           {health.models.slice(0, 3).map((m) => (
             <button key={m} className="btn btn--small" onClick={() => onUseModel(m)}>
@@ -78,16 +89,16 @@ export function StatusBar({
   );
 }
 
-function Pill({ health, model }: { health: EngineHealth; model: string }) {
+function Pill({ health, model, name }: { health: EngineHealth; model: string; name: string }) {
   switch (health.state) {
     case "checking":
-      return <span className="pill">Ollama 확인 중</span>;
+      return <span className="pill">{name} 확인 중</span>;
     case "ok":
-      return <span className="pill pill--ok">Ollama 연결 · {model} 설치됨</span>;
+      return <span className="pill pill--ok">{name} 연결 · {model}</span>;
     case "down":
-      return <span className="pill pill--bad">Ollama 연결 안 됨</span>;
+      return <span className="pill pill--bad">{name} 연결 안 됨</span>;
     case "nomodel":
-      return <span className="pill pill--warn">Ollama 연결 · 모델 미설치</span>;
+      return <span className="pill pill--warn">{name} 연결 · 모델 없음</span>;
     default:
       return <span className="pill pill--plain">외부 엔진</span>;
   }

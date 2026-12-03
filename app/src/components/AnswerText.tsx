@@ -1,7 +1,7 @@
 // 답변 텍스트 렌더러. HTML 을 쓰지 않고(XSS 방지) 줄·목록·굵게·[ID] 칩만 처리한다.
 
 import type { ReactNode } from "react";
-import { findIds } from "../core/judge.ts";
+import { findIds, resolveId } from "../core/judge.ts";
 import type { Hit } from "../core/types.ts";
 
 // [ID] 또는 [ID1, ID2] 처럼 대괄호 안에 ID 가 하나 이상 있는 묶음
@@ -15,12 +15,19 @@ function inline(text: string, hits: Hit[], onCite: (h: Hit) => void, key: string
     const ids = findIds(m[1]);
     if (!ids.length) continue; // ID 가 없는 대괄호는 그냥 글자로 둔다
     if (m.index! > last) out.push(...bold(text.slice(last, m.index), `${key}-t${i}`));
+    const known = new Set(hits.map((h) => h.chunk.id));
     for (const id of ids) {
-      const hit = hits.find((h) => h.chunk.id === id);
+      const real = resolveId(id, known);
+      const hit = real ? hits.find((h) => h.chunk.id === real) : undefined;
       out.push(
         hit ? (
-          <button key={`${key}-c${i}`} className={`cite cite--${hit.chunk.sourceType}`} onClick={() => onCite(hit)} title={`${hit.chunk.section} — 근거 보기`}>
-            {id}
+          <button
+            key={`${key}-c${i}`}
+            className={`cite cite--${hit.chunk.sourceType}`}
+            onClick={() => onCite(hit)}
+            title={real === id ? `${hit.chunk.section} — 근거 보기` : `${hit.chunk.section} — 근거 보기 (답변에는 ${id}로 적혀 있어 맞춤)`}
+          >
+            {hit.chunk.id}
           </button>
         ) : (
           <span key={`${key}-c${i}`} className="cite cite--invalid" title="검색 결과에 없는 ID입니다">

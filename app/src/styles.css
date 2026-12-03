@@ -216,7 +216,8 @@ code { font-family: var(--font-mono); background: var(--surface-2); padding: 0.0
 .card--mint .card__no { background: var(--emerald); color: var(--on-emerald); }
 .card--peach .card__no { background: var(--pink); color: #3a0d18; }
 .card--butter { background: var(--pink-soft); }
-.howto { margin-top: 20px; border: 2px solid var(--line); border-radius: var(--radius); }
+.howto-ollama ol { margin: 0.3em 0 0; padding-left: 1.2em; }
+.howto-ollama li { margin: 0.2em 0; }
 
 /* ── 채팅 ── */
 .chat { display: flex; flex-direction: column; gap: 24px; padding-top: 8px; }

@@ -1,6 +1,6 @@
 // 질문 하나를 처리하는 흐름: 임베딩 → 검색 → 프롬프트 조립 → 생성(스트리밍) → 판정.
 
-import { checkCitations, parseJudge, type CitationCheck } from "../core/judge.ts";
+import { checkCitations, normalizeCitations, parseJudge, type CitationCheck } from "../core/judge.ts";
 import { completeJSON, LlmError, streamChat } from "../core/llm.ts";
 import { buildJudgeMessages, buildMessages } from "../core/prompt.ts";
 import type { Retriever } from "../core/retrieval.ts";
@@ -115,7 +115,8 @@ export async function judgeTurn(o: {
   update: (p: Patch) => void;
 }): Promise<void> {
   const { update } = o;
-  const msgs = buildJudgeMessages(o.question, o.retrieval.hits, o.answer);
+  // 꼬리 번호를 덧붙인 ID 는 맞춰서 판정 엔진에 넘긴다 (화면의 답변 원문은 그대로)
+  const msgs = buildJudgeMessages(o.question, o.retrieval.hits, normalizeCitations(o.answer, o.retrieval.hits));
   const citation = checkCitations(o.answer, o.retrieval.hits);
   update((t) => ({
     ...t,

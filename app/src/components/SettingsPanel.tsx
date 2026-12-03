@@ -6,7 +6,7 @@ import type { EngineConfig, EngineKind, FusionMode, PromptVariant } from "../cor
 import { clearKey, defaultSettings, externalAck, maskKey, type EngineSlot, type Settings } from "../lib/settings.ts";
 import { Modal } from "./Modal.tsx";
 
-const KIND_LABEL: Record<EngineKind, string> = { ollama: "Ollama (로컬)", openai: "OpenAI 호환 API", gemini: "Gemini API" };
+const KIND_LABEL: Record<EngineKind, string> = { ollama: "Ollama (로컬)", openai: "OpenAI 호환 API (vLLM 등)", gemini: "Gemini API" };
 
 export function SettingsPanel({ value, onSave, onClose }: { value: Settings; onSave: (s: Settings) => void; onClose: () => void }) {
   const [s, setS] = useState<Settings>(structuredClone(value));
@@ -114,7 +114,7 @@ export function SettingsPanel({ value, onSave, onClose }: { value: Settings; onS
 
       <div className="row space modal__foot">
         <button className="btn btn--ghost" onClick={() => setS(defaultSettings())}>
-          기본값(로컬 Ollama)으로
+          기본값(vLLM)으로
         </button>
         <div className="row">
           <button className="btn btn--ghost" onClick={onClose}>
@@ -161,6 +161,8 @@ function EngineForm({ slot, cfg, remember, onChange }: { slot: EngineSlot; cfg: 
           </option>
         ))}
       </select>
+
+      {cfg.kind === "ollama" && <OllamaHowto />}
 
       <label htmlFor={id("url")}>주소 (Base URL)</label>
       <input id={id("url")} className="input" value={cfg.baseUrl} onChange={(e) => set({ baseUrl: e.target.value.trim() })} spellCheck={false} />
@@ -245,6 +247,29 @@ function EngineForm({ slot, cfg, remember, onChange }: { slot: EngineSlot; cfg: 
             {{ ok: "정상", network: "연결 실패/CORS 차단", auth: "인증 실패", model: "모델 없음", http: "오류" }[conn.status]} — {conn.message}
           </span>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** Ollama 를 골랐을 때만 보이는 준비 안내 (예전 랜딩의 '처음 쓰기 전에') */
+function OllamaHowto() {
+  return (
+    <div className="banner banner--warn small howto-ollama">
+      <div>
+        <b>Ollama를 처음 쓰기 전에 (1회)</b>
+        <ol>
+          <li>
+            <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">
+              Ollama
+            </a>
+            를 설치하고 터미널에서 <code>ollama pull qwen3.5:4b</code> (2b는 평가에서 기준 미달)
+          </li>
+          <li>
+            배포 주소에서 쓸 때는 <code>OLLAMA_ORIGINS</code>에 이 사이트 주소(경로 제외)를 넣고 Ollama를 완전히 껐다 켜요. 자세한 방법은 README에 있어요.
+          </li>
+          <li>Ollama를 쓰면 질문이 이 PC 밖으로 나가지 않아요. 대신 CPU만 있는 PC에서는 답변 하나에 1~2분 걸릴 수 있어요.</li>
+        </ol>
       </div>
     </div>
   );
